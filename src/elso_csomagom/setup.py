@@ -20,7 +20,9 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'hello_node = elso_csomagom.hello_jancsi:main'
+            'hello_node = elso_csomagom.hello_jancsi:main',
+            'publisher_node = elso_csomagom.publisher_node:main',
+            'subscriber_node = elso_csomagom.subscriber_node:main'
         ],
     },
 )
