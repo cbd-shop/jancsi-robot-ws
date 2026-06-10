@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="juliska_sim">
+
+  <!-- Tulajdonságok (Változók) - Itt elég egyszer átírni a méreteket! -->
+  <xacro:property name="base_length" value="0.5"/>
+  <xacro:property name="base_width" value="0.5"/>
+  <xacro:property name="base_height" value="1.0"/>
+  <xacro:property name="wheel_radius" value="0.1"/>
+  <xacro:property name="wheel_width" value="0.05"/>
+
+  <!-- Anyagok definiálása -->
+  <material name="blue">
+    <color rgba="0.1 0.4 0.8 1.0"/>
+  </material>
+  <material name="black">
+    <color rgba="0 0 0 1.0"/>
+  </material>
+
+  <!-- Alap test (A polc) -->
+  <link name="base_footprint"/>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 ${base_height/2}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${base_length} ${base_width} ${base_height}"/>
+      </geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${base_height/2}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${base_length} ${base_width} ${base_height}"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <mass value="50.0"/>
+      <origin xyz="0 0 ${base_height/2}"/>
+      <inertia ixx="4.2" ixy="0.0" ixz="0.0" iyy="4.2" iyz="0.0" izz="2.1"/>
+    </inertial>
+  </link>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Kerék Makró (Olyan, mint egy függvény) -->
+  <xacro:macro name="mecanum_wheel" params="prefix x_reflect y_reflect">
+    <link name="${prefix}_wheel">
+      <visual>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="black"/>
+      </visual>
+    </link>
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${prefix}_wheel"/>
+      <!-- A kerekek pozícióját matekkal számoljuk ki a váz méretéből -->
+      <origin xyz="${x_reflect * (base_length/2)} ${y_reflect * (base_width/2)} 0" rpy="-1.5708 0 0"/>
+      <axis xyz="0 0 1"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- A 4 kerék felszerelése a makró meghívásával -->
+  <xacro:mecanum_wheel prefix="front_left" x_reflect="1" y_reflect="1" />
+  <xacro:mecanum_wheel prefix="front_right" x_reflect="1" y_reflect="-1" />
+  <xacro:mecanum_wheel prefix="rear_left" x_reflect="-1" y_reflect="1" />
+  <xacro:mecanum_wheel prefix="rear_right" x_reflect="-1" y_reflect="-1" />
+
+</robot>
